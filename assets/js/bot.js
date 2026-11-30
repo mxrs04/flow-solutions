@@ -14,14 +14,14 @@
     {
       id: 'preis', frage: 'Was kostet LEXIA?',
       worte: ['preis', 'kost', 'euro', '€', 'teuer', 'abo', 'paket', 'business', 'start', 'enterprise', 'bezahl'],
-      antwort: 'Start: 149 € im Monat für bis zu 15 Personen. Business: 199 € im Monat inklusive 15 Personen, jede weitere 6 €. Enterprise: individuell. Ein KI-Guthaben ist enthalten; darüber rechnen wir die KI zum Einkaufspreis ab. Alle Preise zzgl. USt.',
+      antwort: 'LEXIA ist noch in Entwicklung und nicht zu kaufen. Die Preise legen wir gemeinsam mit den ersten Betrieben fest. Wenn Sie mitdenken möchten: 20 Minuten Gespräch über Ihre Abläufe – kein Verkauf.',
       links: [['Preise im Detail', '/abo']],
     },
     {
-      id: 'testen', frage: 'Kann ich LEXIA testen?',
+      id: 'testen', frage: 'Kann ich LEXIA ausprobieren?',
       worte: ['test', 'ausprobier', 'kostenlos', 'gratis', 'probe', 'demo', 'anmelden', 'registrier'],
-      antwort: 'Ja – 30 Tage kostenlos mit allen Funktionen. Ohne Zahlungsdaten, der Test endet von selbst. Ein Assistent richtet LEXIA in wenigen Minuten mit Ihnen ein.',
-      links: [['Jetzt kostenlos testen', APP + '/registrieren']],
+      antwort: 'LEXIA ist noch in Entwicklung. Wir zeigen es gern im Gespräch – und suchen Betriebe, die mitdenken und einen echten Ablauf mit uns ansehen.',
+      links: [['Gespräch vereinbaren', '/kontakt?anliegen=mitdenken']],
     },
     {
       id: 'dsgvo', frage: 'Ist LEXIA DSGVO-konform?',
@@ -39,7 +39,7 @@
       id: 'einrichten', frage: 'Wie aufwendig ist die Einrichtung?',
       worte: ['einricht', 'aufwand', 'it-kenntnis', 'technik', 'installier', 'einführ', 'mitarbeiter einladen', 'team einladen'],
       antwort: 'Gering: Ein Assistent führt Sie durch die Einrichtung – Bereiche passend zu Ihrer Branche, Ihr Team per Liste aus Excel einladen, Logo hochladen. IT-Kenntnisse brauchen Sie nicht; auf Wunsch helfen wir persönlich.',
-      links: [['Kostenlos testen', APP + '/registrieren']],
+      links: [['Gespräch vereinbaren', '/kontakt?anliegen=mitdenken']],
     },
     {
       id: 'chef', frage: 'Sieht mein Chef meine Fragen?',
@@ -50,14 +50,14 @@
     {
       id: 'kuendigen', frage: 'Kann ich jederzeit kündigen?',
       worte: ['kündig', 'laufzeit', 'vertrag', 'binden'],
-      antwort: 'Das Monatsabo ist monatlich kündbar. Der kostenlose Test endet von selbst – Sie müssen nichts kündigen. Ihre Daten können Sie jederzeit selbst als ZIP herunterladen.',
-      links: [['Preise und Bedingungen', '/abo']],
+      antwort: 'LEXIA ist noch in Entwicklung und nicht zu kaufen. Geplant ist ein monatlich kündbares Abo; Ihre Daten können Sie jederzeit selbst als ZIP herunterladen.',
+      links: [],
     },
     {
-      id: 'pilot', frage: 'Gibt es ein Angebot für Pilotfirmen?',
+      id: 'pilot', frage: 'Kann ich mitmachen?',
       worte: ['pilot', 'rabatt', 'angebot', 'gründer', 'günstig'],
-      antwort: 'Ja, für drei Pilotfirmen: 3 Monate kostenlos, danach 50 % Rabatt im ersten Jahr – gegen ehrliches Feedback.',
-      links: [['Pilotplatz anfragen', '/kontakt?anliegen=pilot']],
+      antwort: 'Ja – wir suchen technische Betriebe, die mitdenken: ein Gespräch über Ihre Abläufe und, wenn Sie möchten, ein kritischer Ablauf gemeinsam angesehen. Kein Verkauf.',
+      links: [['Gespräch vereinbaren', '/kontakt?anliegen=mitdenken']],
     },
     {
       id: 'app', frage: 'Gibt es LEXIA als App?',

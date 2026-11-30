@@ -906,7 +906,7 @@
       });
     });
     const presets = {
-      demo: ['demo'], pilot: ['pilot'], enterprise: ['enterprise'], buchen: ['buchen'],
+      demo: ['demo'], pilot: ['pilot'], mitdenken: ['pilot'], enterprise: ['sonstiges', 'Enterprise'], buchen: ['pilot'],
       unterlagen: ['unterlagen', '', 'Bitte senden Sie mir den AV-Vertrag (AVV), die technischen und organisatorischen Maßnahmen (TOMs) und die Liste der Unterauftragsverarbeiter.'],
       download: ['sonstiges', 'Bitte benachrichtigen Sie mich, sobald die Desktop-App verfügbar ist.'],
     };
