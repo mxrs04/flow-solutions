@@ -292,14 +292,56 @@
     const buchstaben = $$('.fl-b', heroFlow);
     const handy = matchMedia('(max-width: 639px)').matches;
     const welle = $('#heroWelle'), unten = $('#heroUnten'), hinweis = $('#heroHinweis');
+    const klemmen = (x) => Math.min(Math.max(x, 0), 1);
+    // Das fehlende Zahnrad: am Desktop 72 Einzelbilder (Blender) im Canvas, Bild je nach Scrollstelle; sonst Standbild
+    const zr = $('#heroZahnrad');
+    const leinwand = zr ? $('canvas', zr) : null;
+    const folge = !!(leinwand && !handy && !reducedMotion);
+    const BILDER = 72, bilder = [];
+    let aktuell = 0, gezeigt = -1, hoch = 0;
+    const zeichnen = () => {
+      // Lädt das Bild noch, das nächste schon geladene davor zeigen
+      let k = aktuell;
+      while (k > 0 && !(bilder[k] && bilder[k].complete && bilder[k].naturalWidth)) k--;
+      const b = bilder[k];
+      if (!b || !b.complete || !b.naturalWidth || k === gezeigt) return;
+      gezeigt = k;
+      const w = leinwand.width, h = leinwand.height;
+      const f = Math.max(w / b.naturalWidth, h / b.naturalHeight);
+      const bw = b.naturalWidth * f, bh = b.naturalHeight * f;
+      leinwand.getContext('2d').drawImage(b, (w - bw) / 2, (h - bh) / 2, bw, bh);
+    };
+    const groesse = () => {
+      if (!folge) return;
+      const r = leinwand.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5);
+      leinwand.width = Math.round(r.width * d); leinwand.height = Math.round(r.height * d);
+      gezeigt = -1; zeichnen();
+      // Der Satz unter dem Slogan rückt nach oben, damit das Getriebe darunter frei liegt
+      const basis = unten.offsetTop + (unten.offsetParent ? unten.offsetParent.offsetTop : 0);
+      hoch = Math.min(0, innerHeight * 0.13 + 48 - basis);
+    };
+    if (folge) {
+      leinwand.hidden = false;
+      $('img', zr).hidden = true;
+      const laden = () => {
+        for (let i = 0; i < BILDER; i++) {
+          const b = new Image();
+          b.decoding = 'async';
+          b.onload = () => { if (i <= aktuell) { gezeigt = -1; zeichnen(); } };
+          b.src = `/assets/img/zahnrad/zahnrad-${String(i).padStart(3, '0')}.webp`;
+          bilder[i] = b;
+        }
+      };
+      if (document.readyState === 'complete') laden(); else addEventListener('load', laden, { once: true });
+    }
     if (!reducedMotion) {
       let tick = false;
       const update = () => {
         tick = false;
         const weg = Math.max(heroFlow.offsetHeight - innerHeight, 1);
         const p = Math.min(Math.max(-heroFlow.getBoundingClientRect().top / weg, 0), 1);
-        // Buchstaben lösen sich über den ganzen Scrollweg auf (bis zum Schluss), die Welle tritt früher zurück
-        const q = Math.min(Math.max((p - 0.04) / 0.96, 0), 1);
+        // Buchstaben lösen sich auf (am Desktop im ersten Drittel, dann übernimmt das Zahnrad), die Welle tritt früher zurück
+        const q = folge ? klemmen((p - 0.03) / 0.33) : klemmen((p - 0.04) / 0.96);
         const e = q * q * (3 - 2 * q);
         buchstaben.forEach((b, i) => {
           if (!e) { b.style.transform = ''; b.style.opacity = ''; b.style.filter = ''; return; }
@@ -311,13 +353,20 @@
           // Weichzeichnen kostet auf dem Handy viel Rechenzeit – dort nur Bewegung und Ausblenden
           if (!handy) b.style.filter = `blur(${(e * 6).toFixed(2)}px)`;
         });
-        const u = Math.min(Math.max((p - 0.15) / 0.45, 0), 1);
+        const u = folge ? klemmen((p - 0.05) / 0.2) : klemmen((p - 0.15) / 0.45);
         if (welle) { welle.style.transform = `translate(-50%, -50%) scale(${1 + e * 0.35})`; welle.style.opacity = String(1 - u * 0.9); }
-        if (unten) { unten.style.transform = `translateY(${-50 * e}px)`; unten.style.opacity = String(1 - u); }
+        // Der Satz „Wenn jemand fehlt oder geht …“ bleibt stehen; am Desktop rückt er nach oben
+        if (unten) unten.style.transform = `translateY(${folge ? hoch * e : -50 * e}px)`;
         if (hinweis) hinweis.style.opacity = String(Math.max(1 - p * 8, 0));
+        if (folge) {
+          zr.style.opacity = String(klemmen((p - 0.1) / 0.2));
+          aktuell = Math.round(klemmen((p - 0.3) / 0.62) * (BILDER - 1));
+          zeichnen();
+        } else if (zr) zr.style.opacity = String(0.85 * u);
       };
       addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(update); } }, { passive: true });
-      addEventListener('resize', update, { passive: true });
+      addEventListener('resize', () => { groesse(); update(); }, { passive: true });
+      groesse();
       update();
     }
   }

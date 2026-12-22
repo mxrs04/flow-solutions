@@ -228,8 +228,16 @@
     <main id="main" class="relative z-10">
 
         <!-- Hero: Slogan fließt herein; beim Scrollen bleibt der Bereich kurz stehen und die Buchstaben lösen sich im Flow auf -->
-        <section id="hero-flow" class="relative h-[125svh] sm:h-[135vh] motion-reduce:h-auto">
+        <section id="hero-flow" class="relative h-[125svh] sm:h-[280vh] motion-reduce:h-auto">
             <div class="sticky top-0 h-[100svh] overflow-hidden flex flex-col">
+                <!-- Das fehlende Zahnrad (3D, Blender): Desktop – Rad setzt sich beim Scrollen ein, Getriebe läuft an (Bildfolge im Canvas); Handy und „Bewegung reduzieren“ – Standbild -->
+                <div id="heroZahnrad" class="hero-zahnrad" aria-hidden="true">
+                    <canvas hidden></canvas>
+                    <picture>
+                        <source media="(max-width: 639px)" srcset="/assets/img/zahnrad/zahnrad-handy.webp">
+                        <img src="/assets/img/zahnrad/zahnrad-071.webp" alt="" width="1600" height="900" decoding="async" fetchpriority="low">
+                    </picture>
+                </div>
                 <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_50%_58%,rgba(255,255,255,0.10),transparent_62%)]"></div>
                 <div id="heroWelle" class="absolute left-1/2 top-[47%] w-[90%] max-w-[1400px] -translate-x-1/2 -translate-y-1/2 pointer-events-none">
                 <svg class="glow-wave hidden sm:block w-full h-auto text-lexia opacity-90 pointer-events-none" viewBox="-5 -185 1435 800" aria-hidden="true">
