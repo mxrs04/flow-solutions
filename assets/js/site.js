@@ -314,7 +314,7 @@
     };
     const groesse = () => {
       if (!folge) return;
-      const r = leinwand.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5);
+      const r = leinwand.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
       leinwand.width = Math.round(r.width * d); leinwand.height = Math.round(r.height * d);
       gezeigt = -1; zeichnen();
       // Der Satz unter dem Slogan rückt nach oben, damit das Getriebe darunter frei liegt (Handy: bleibt unten stehen)
@@ -381,6 +381,76 @@
       groesse();
       update();
     }
+  }
+
+  // ---------- Startseite: Netz mit Ausfall – vier Momente je nach Scrollstelle; „Bewegung reduzieren“: Endbild ----------
+  const netz = $('#absicherung[data-moment]');
+  if (netz) {
+    if (reducedMotion) netz.dataset.moment = '3';
+    else {
+      const moment = () => {
+        const p = -netz.getBoundingClientRect().top / Math.max(netz.offsetHeight - innerHeight, 1);
+        const m = p < 0.16 ? 0 : p < 0.38 ? 1 : p < 0.64 ? 2 : 3;
+        if (netz.dataset.moment !== String(m)) netz.dataset.moment = String(m);
+      };
+      addEventListener('scroll', moment, { passive: true });
+      addEventListener('resize', moment, { passive: true });
+      moment();
+    }
+  }
+
+  // ---------- Startseite: „Erzählen. LEXIA zeichnet.“ spielt einmal ab, sobald es zu sehen ist ----------
+  const erzaehlen = $('.ez');
+  if (erzaehlen && !reducedMotion) {
+    erzaehlen.classList.add('ez-bereit');
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { erzaehlen.classList.add('ez-an'); io.disconnect(); } }, { threshold: 0.35 });
+    io.observe(erzaehlen);
+  }
+
+  // ---------- Startseite: das Λ in 3D dreht sich beim Scrollen herein (90 Bilder, laden erst in der Nähe) ----------
+  const lam = $('#lambda3d');
+  if (lam && !reducedMotion) {
+    const c = $('canvas', lam), N = 90, ordner = innerWidth < 640 ? 'klein' : 'gross', bilder = [];
+    let ziel = 0, weich = 0, gezeigt = -1, laeuft = false, geladen = false;
+    const malen = () => {
+      let k = Math.round(weich);
+      while (k > 0 && !(bilder[k] && bilder[k].complete && bilder[k].naturalWidth)) k--;
+      const b = bilder[k];
+      if (!b || !b.complete || !b.naturalWidth || k === gezeigt) return;
+      if (c.hidden) { c.hidden = false; $('img', lam).hidden = true; masse(); }
+      gezeigt = k;
+      const f = Math.max(c.width / b.naturalWidth, c.height / b.naturalHeight), bw = b.naturalWidth * f, bh = b.naturalHeight * f;
+      c.getContext('2d').drawImage(b, (c.width - bw) / 2, (c.height - bh) / 2, bw, bh);
+    };
+    const masse = () => {
+      const r = c.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+      c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); gezeigt = -1;
+    };
+    const schritt = () => {
+      weich += (ziel - weich) * 0.14;
+      if (Math.abs(ziel - weich) < 0.02) weich = ziel;
+      malen();
+      laeuft = weich !== ziel;
+      if (laeuft) requestAnimationFrame(schritt);
+    };
+    const stelle = () => {
+      const r = lam.getBoundingClientRect();
+      // von „taucht unten auf“ bis „steht in der Bildmitte“
+      ziel = Math.min(Math.max((innerHeight - r.top) / (innerHeight * 0.5 + r.height * 0.5), 0), 1) * (N - 1);
+      if (geladen && !laeuft) { laeuft = true; requestAnimationFrame(schritt); }
+    };
+    new IntersectionObserver((e, io) => {
+      if (!e.some((x) => x.isIntersecting)) return;
+      io.disconnect(); geladen = true;
+      for (let i = 0; i < N; i++) {
+        const b = new Image(); b.decoding = 'async';
+        b.onload = () => { if (i <= Math.round(weich)) { gezeigt = -1; malen(); } };
+        b.src = `/assets/img/lambda/${ordner}/lambda-${String(i).padStart(3, '0')}.webp`; bilder[i] = b;
+      }
+      stelle();
+    }, { rootMargin: '1200px' }).observe(lam);
+    addEventListener('scroll', stelle, { passive: true });
+    addEventListener('resize', () => { if (!c.hidden) masse(); stelle(); malen(); }, { passive: true });
   }
 
   // ---------- Startseite: Slogan-Animation beim Scrollen ----------

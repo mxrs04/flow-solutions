@@ -15,7 +15,7 @@
       id: 'preis', frage: 'Was kostet LEXIA?',
       worte: ['preis', 'kost', 'euro', '€', 'teuer', 'abo', 'paket', 'business', 'start', 'enterprise', 'bezahl'],
       antwort: 'LEXIA ist noch in Entwicklung und nicht zu kaufen. Die Preise legen wir gemeinsam mit den ersten Betrieben fest. Wenn Sie mitdenken möchten: 20 Minuten Gespräch über Ihre Abläufe – kein Verkauf.',
-      links: [['Preise im Detail', '/abo']],
+      links: [['Gespräch vereinbaren', '/kontakt?anliegen=mitdenken']],
     },
     {
       id: 'testen', frage: 'Kann ich LEXIA ausprobieren?',
