@@ -293,12 +293,13 @@
     const handy = matchMedia('(max-width: 639px)').matches;
     const welle = $('#heroWelle'), unten = $('#heroUnten'), hinweis = $('#heroHinweis');
     const klemmen = (x) => Math.min(Math.max(x, 0), 1);
-    // Das fehlende Zahnrad: am Desktop 72 Einzelbilder (Blender) im Canvas, Bild je nach Scrollstelle; sonst Standbild
+    // Das fehlende Zahnrad: 150 Einzelbilder (Blender) im Canvas, Bild je nach Scrollstelle – am Desktop quer, am Handy hoch.
+    // Das Bild folgt der Scrollstelle weich nach (nicht sprunghaft); bei „Bewegung reduzieren“ nur ein Standbild.
     const zr = $('#heroZahnrad');
     const leinwand = zr ? $('canvas', zr) : null;
-    const folge = !!(leinwand && !handy && !reducedMotion);
-    const BILDER = 72, bilder = [];
-    let aktuell = 0, gezeigt = -1, hoch = 0;
+    const folge = !!(leinwand && !reducedMotion);
+    const BILDER = 150, ORDNER = handy ? 'hoch' : 'quer', bilder = [];
+    let ziel = 0, weich = 0, aktuell = 0, gezeigt = -1, hoch = 0, laeuft = false;
     const zeichnen = () => {
       // Lädt das Bild noch, das nächste schon geladene davor zeigen
       let k = aktuell;
@@ -316,7 +317,8 @@
       const r = leinwand.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5);
       leinwand.width = Math.round(r.width * d); leinwand.height = Math.round(r.height * d);
       gezeigt = -1; zeichnen();
-      // Der Satz unter dem Slogan rückt nach oben, damit das Getriebe darunter frei liegt
+      // Der Satz unter dem Slogan rückt nach oben, damit das Getriebe darunter frei liegt (Handy: bleibt unten stehen)
+      if (handy) { hoch = 0; return; }
       const basis = unten.offsetTop + (unten.offsetParent ? unten.offsetParent.offsetTop : 0);
       hoch = Math.min(0, innerHeight * 0.13 + 48 - basis);
     };
@@ -328,12 +330,21 @@
           const b = new Image();
           b.decoding = 'async';
           b.onload = () => { if (i <= aktuell) { gezeigt = -1; zeichnen(); } };
-          b.src = `/assets/img/zahnrad/zahnrad-${String(i).padStart(3, '0')}.webp`;
+          b.src = `/assets/img/zahnrad/${ORDNER}/zahnrad-${String(i).padStart(3, '0')}.webp`;
           bilder[i] = b;
         }
       };
       if (document.readyState === 'complete') laden(); else addEventListener('load', laden, { once: true });
     }
+    // Weiches Nachführen: jedes Bild rückt ein Stück auf die Scrollstelle zu, bis es angekommen ist
+    const nachfuehren = () => {
+      weich += (ziel - weich) * 0.14;
+      if (Math.abs(ziel - weich) < 0.02) weich = ziel;
+      aktuell = Math.round(weich);
+      zeichnen();
+      laeuft = weich !== ziel;
+      if (laeuft) requestAnimationFrame(nachfuehren);
+    };
     if (!reducedMotion) {
       let tick = false;
       const update = () => {
@@ -341,7 +352,7 @@
         const weg = Math.max(heroFlow.offsetHeight - innerHeight, 1);
         const p = Math.min(Math.max(-heroFlow.getBoundingClientRect().top / weg, 0), 1);
         // Buchstaben lösen sich auf (am Desktop im ersten Drittel, dann übernimmt das Zahnrad), die Welle tritt früher zurück
-        const q = folge ? klemmen((p - 0.03) / 0.33) : klemmen((p - 0.04) / 0.96);
+        const q = folge ? klemmen((p - 0.02) / (handy ? 0.2 : 0.26)) : klemmen((p - 0.04) / 0.96);
         const e = q * q * (3 - 2 * q);
         buchstaben.forEach((b, i) => {
           if (!e) { b.style.transform = ''; b.style.opacity = ''; b.style.filter = ''; return; }
@@ -353,15 +364,16 @@
           // Weichzeichnen kostet auf dem Handy viel Rechenzeit – dort nur Bewegung und Ausblenden
           if (!handy) b.style.filter = `blur(${(e * 6).toFixed(2)}px)`;
         });
-        const u = folge ? klemmen((p - 0.05) / 0.2) : klemmen((p - 0.15) / 0.45);
+        const u = folge ? klemmen((p - 0.04) / 0.16) : klemmen((p - 0.15) / 0.45);
         if (welle) { welle.style.transform = `translate(-50%, -50%) scale(${1 + e * 0.35})`; welle.style.opacity = String(1 - u * 0.9); }
         // Der Satz „Wenn jemand fehlt oder geht …“ bleibt stehen; am Desktop rückt er nach oben
-        if (unten) unten.style.transform = `translateY(${folge ? hoch * e : -50 * e}px)`;
+        if (unten) unten.style.transform = `translateY(${folge && !handy ? hoch * e : -50 * e}px)`;
         if (hinweis) hinweis.style.opacity = String(Math.max(1 - p * 8, 0));
         if (folge) {
-          zr.style.opacity = String(klemmen((p - 0.1) / 0.2));
-          aktuell = Math.round(klemmen((p - 0.3) / 0.62) * (BILDER - 1));
-          zeichnen();
+          zr.style.opacity = String(klemmen((p - 0.06) / 0.16));
+          // Bilder laufen über den größten Teil der Strecke; am Ende bleibt das laufende Getriebe kurz stehen
+          ziel = klemmen((p - 0.18) / 0.72) * (BILDER - 1);
+          if (!laeuft) { laeuft = true; requestAnimationFrame(nachfuehren); }
         } else if (zr) zr.style.opacity = String(0.85 * u);
       };
       addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(update); } }, { passive: true });

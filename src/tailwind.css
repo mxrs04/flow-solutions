@@ -519,15 +519,17 @@ input[type="range"].range::-moz-range-thumb {
 .hero-zahnrad canvas, .hero-zahnrad img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hero-zahnrad canvas[hidden], .hero-zahnrad img[hidden] { display: none; }
 @media (max-width: 639px) {
-  /* Handy: Standbild oben, wo sich der Slogan auflöst – der Text darunter bleibt frei */
-  .hero-zahnrad { top: 6svh; height: 52svh; }
+  /* Handy: Hochformat-Bildfolge im freien Bereich oben (wo sich der Slogan auflöst), der Text darunter bleibt frei */
+  .hero-zahnrad { top: -15svh; height: 72svh;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 30%, #000 82%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 30%, #000 82%, transparent 100%); }
 }
 /* Bewegung reduzieren: ruhiges Standbild, blass und tiefer, damit Text und Knöpfe vorne stehen */
 @media (prefers-reduced-motion: reduce) {
   .hero-zahnrad { opacity: 0.4; top: 34vh; }
 }
 @media (prefers-reduced-motion: reduce) and (max-width: 639px) {
-  .hero-zahnrad { top: 6svh; }
+  .hero-zahnrad { top: -15svh; }
 }
 
 /* ---------- LEXIA-Seite: La-Ola-Welle mit Leuchten über den Schriftzug ---------- */
